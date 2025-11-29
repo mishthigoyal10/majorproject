@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register | GlowCare</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body>
+
+<div class="checkout-modal checkout-modal-open">
+    <div class="checkout-card">
+
+        <h2>Create account</h2>
+
+        {% if error %}
+        <p style="color:#f87171;">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST" action="/register">
+
+            <input 
+                type="text" 
+                name="name" 
+                placeholder="Full name"
+                required 
+                class="select-input" 
+                style="width:100%; margin-bottom:10px;"
+            >
+
+            <input 
+                type="email" 
+                name="email" 
+                placeholder="Email"
+                required 
+                class="select-input" 
+                style="width:100%; margin-bottom:10px;"
+            >
+
+            <input 
+                type="password" 
+                name="password" 
+                placeholder="Password"
+                required 
+                class="select-input" 
+                style="width:100%; margin-bottom:10px;"
+            >
+
+            <select 
+                name="skin_type" 
+                required 
+                class="select-input" 
+                style="width:100%; margin-bottom:15px;"
+            >
+                <option value="">Select skin type</option>
+                <option value="oily">Oily</option>
+                <option value="dry">Dry</option>
+                <option value="normal">Normal / Combination</option>
+            </select>
+
+            <button class="primary-btn" style="width:100%;">
+                Create account
+            </button>
+
+        </form>
+
+        <p style="margin-top:10px; font-size:0.8rem;">
+            Already have an account? <a href="/login" style="color:#fb7185;">Login</a>
+        </p>
+
+    </div>
+</div>
+
+</body>
+</html>

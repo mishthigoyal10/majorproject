@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GlowCare Studio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        #hero, #products, #routine {
+            scroll-margin-top: 120px;
+        }
+
+        /* Soft page fade-in */
+        body{
+            opacity:0;
+            animation: pageIn 0.35s ease forwards;
+        }
+
+        @keyframes pageIn{
+            to{ opacity:1; }
+        }
+
+        /* Soft dark blurred transition without changing background */
+        .page-transition {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 10, 15, 0.25);
+            backdrop-filter: blur(6px);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 99999;
+        }
+
+        .page-transition.active {
+            opacity: 1;
+        }
+
+        .blur-out main,
+        .blur-out header,
+        .blur-out footer {
+            filter: blur(4px);
+            transition: 0.2s ease;
+        }
+
+        /* === SKIN QUIZ MODAL === */
+        .quiz-modal{
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            display:none;
+            align-items:center;
+            justify-content:center;
+            z-index:99998;
+        }
+
+        .quiz-card{
+            width:min(500px,90%);
+            background:#0f172a;
+            border-radius:22px;
+            padding:28px;
+            border:1px solid rgba(255,255,255,0.15);
+            box-shadow:0 25px 60px rgba(0,0,0,0.6);
+            animation: popIn .35s ease;
+        }
+
+        @keyframes popIn {
+            from{transform:scale(0.95);opacity:0;}
+            to{transform:scale(1);opacity:1;}
+        }
+
+        .quiz-progress{
+            height:8px;
+            width:100%;
+            background:#1e293b;
+            border-radius:20px;
+            overflow:hidden;
+            margin-bottom:18px;
+        }
+
+        .quiz-progress-inner{
+            height:100%;
+            width:0%;
+            background:linear-gradient(90deg,#f43f5e,#fb923c);
+            transition:0.4s ease;
+        }
+
+        .quiz-question{
+            font-size:1.1rem;
+            margin-bottom:20px;
+        }
+
+        .quiz-actions{
+            display:flex;
+            gap:15px;
+            margin-top:10px;
+        }
+
+        .quiz-btn{
+            flex:1;
+            padding:14px;
+            border-radius:999px;
+            border:none;
+            cursor:pointer;
+            font-weight:500;
+            background:#1e293b;
+            color:white;
+        }
+
+        .quiz-btn.primary{
+            background:linear-gradient(90deg,#f43f5e,#fb923c);
+            color:black;
+        }
+
+        .quiz-result{
+            text-align:center;
+            display:none;
+        }
+
+        .quiz-result h2{
+            margin-bottom:10px;
+        }
+
+        .skin-quiz-pill{
+            background:linear-gradient(90deg,#f43f5e,#fb923c);
+            color:black;
+            padding:10px 20px;
+            border-radius:999px;
+            border:none;
+            font-weight:600;
+            cursor:pointer;
+            margin-right:12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-transition" id="page-transition"></div>
+<div class="page-gradient"></div>
+
+<header class="site-header" id="site-header">
+    <div class="logo-wrap">
+        <div class="logo-dot"></div>
+        <span class="logo-text">GlowCare</span>
+    </div>
+
+    <nav class="nav-links">
+        <a href="{{ url_for('dashboard') }}#hero" class="nav-link">Home</a>
+        <a href="{{ url_for('dashboard') }}#products" class="nav-link">Products</a>
+        <a href="{{ url_for('dashboard') }}#routine" class="nav-link">Routine Builder</a>
+        <a href="{{ url_for('profile') }}" class="nav-link page-switch">Profile</a>
+    </nav>
+
+    <!-- ⭐ NEW MAIN ATTRACTION BUTTON -->
+    <button class="skin-quiz-pill" id="start-skin-quiz">
+        Skin Quiz
+    </button>
+
+    <button class="cart-pill" id="cart-toggle-btn">
+        <span class="cart-icon">🛒</span>
+        <span>Cart</span>
+        <span class="cart-count-pill" id="cart-count">0</span>
+    </button>
+</header>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<!-- SKIN QUIZ MODAL -->
+<div class="quiz-modal" id="quiz-modal">
+    <div class="quiz-card">
+        <div class="quiz-progress">
+            <div class="quiz-progress-inner" id="quiz-progress-bar"></div>
+        </div>
+
+        <div id="quiz-box">
+            <div class="quiz-question" id="quiz-question">
+                Question here
+            </div>
+
+            <div class="quiz-actions">
+                <button class="quiz-btn" id="quiz-no">No</button>
+                <button class="quiz-btn primary" id="quiz-yes">Yes</button>
+            </div>
+        </div>
+
+        <div class="quiz-result" id="quiz-result">
+            <h2 id="quiz-skin-type"></h2>
+            <p style="opacity:0.8;margin-bottom:20px;">
+                Do you want to update this in your profile?
+            </p>
+
+            <div class="quiz-actions">
+                <button class="quiz-btn" id="quiz-cancel">No</button>
+                <button class="quiz-btn primary" id="quiz-confirm">Yes, update</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cart drawer -->
+<aside class="cart-drawer" id="cart-drawer">
+    <div class="cart-drawer-header">
+        <h3>Your bag</h3>
+        <button class="cart-close-btn" id="cart-close-btn">✕</button>
+    </div>
+
+    <div class="cart-drawer-body">
+        <div id="cart-items-container" class="cart-items-container"></div>
+    </div>
+
+    <div class="cart-drawer-footer">
+        <div class="cart-footer-row">
+            <span>Items</span>
+            <span id="cart-total-items">0</span>
+        </div>
+        <div class="cart-footer-row">
+            <span>Total</span>
+            <span id="cart-total-price-drawer">₹0.00</span>
+        </div>
+        <button class="primary-btn cart-checkout-btn" id="cart-checkout-btn">
+            Checkout securely
+        </button>
+    </div>
+</aside>
+
+
+<!-- CHECKOUT MODAL -->
+<div class="checkout-modal" id="checkout-modal">
+
+    <div class="checkout-card">
+
+        <button class="checkout-close-btn" id="checkout-close-btn">✕</button>
+
+        <h3>Secure Checkout</h3>
+        <p id="checkout-summary-text" style="opacity:0.8;font-size:0.85rem;margin-bottom:10px;"></p>
+
+        <div class="checkout-summary">
+            <div class="checkout-row">
+                <span>Total items</span>
+                <span id="checkout-items-count">0</span>
+            </div>
+
+            <div class="checkout-row">
+                <span>Total amount</span>
+                <span id="checkout-amount">₹0.00</span>
+            </div>
+        </div>
+
+        <input
+            type="text"
+            id="checkout-address-input"
+            placeholder="Enter delivery address"
+            class="select-input"
+            style="width:100%; margin-bottom:12px;"
+        >
+
+        <input
+            type="text"
+            id="referral-code-input"
+            placeholder="Referral code (optional)"
+            class="select-input"
+            style="width:100%; margin-bottom:6px;"
+        >
+
+        <p id="referral-status" style="font-size:0.8rem; color:#9ca3af; margin-bottom:10px;">
+            Have a referral code? Use it to get 15% off.
+        </p>
+
+        <button class="primary-btn" id="checkout-pay-btn" style="width:100%;">
+            Pay now
+        </button>
+
+        <!-- PAYMENT ANIMATION -->
+        <div class="payment-animation" id="payment-animation">
+            <div class="payment-spinner"></div>
+            <span id="payment-status-text">Processing payment…</span>
+        </div>
+
+        <div class="payment-success" id="payment-success">
+            <div class="success-circle">
+                <div class="success-tick"></div>
+            </div>
+            <div class="payment-success-text" id="payment-success-text"></div>
+            <div class="payment-order-id" id="payment-order-id"></div>
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<div class="backdrop" id="backdrop"></div>
+
+<footer class="site-footer">
+    <span>© 2025 GlowCare Studio. Made for OOP Project.</span>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+<script>
+    const transition = document.getElementById("page-transition");
+
+    document.querySelectorAll('.page-switch').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const href = this.getAttribute('href');
+            document.body.classList.add("blur-out");
+            transition.classList.add("active");
+            setTimeout(() => {
+                window.location.href = href;
+            }, 250);
+        });
+    });
+
+    window.addEventListener("load", () => {
+        if(window.location.hash) {
+            const target = document.querySelector(window.location.hash);
+            if(target) {
+                setTimeout(() => {
+                    const headerHeight = document.getElementById("site-header").offsetHeight;
+                    const pos = target.getBoundingClientRect().top + window.pageYOffset - headerHeight - 10;
+                    window.scrollTo({ top: pos, behavior: "smooth" });
+                }, 200);
+            }
+        }
+    });
+</script>
+
+
+
+<!-- IMAGE PREVIEW MODAL -->
+<div class="image-preview-modal" id="image-preview-modal">
+    <div class="image-preview-box">
+        <button class="preview-close-btn" id="preview-close-btn">Close</button>
+        <img id="preview-image" src="" alt="Preview">
+    </div>
+</div>
+
+
+
+
+<!-- GLOBAL SYSTEM POPUP -->
+<div id="system-alert" style="
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.65);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:999999;
+">
+
+    <div style="
+        background:#0f172a;
+        padding:24px;
+        border-radius:18px;
+        max-width:340px;
+        width:90%;
+        text-align:center;
+        border:1px solid rgba(148,163,184,0.4);
+    ">
+        <p id="system-alert-text" style="margin-bottom:20px;"></p>
+        <button class="primary-btn" id="system-alert-btn">OK</button>
+    </div>
+
+</div>
+
+
+
+</body>
+</html>

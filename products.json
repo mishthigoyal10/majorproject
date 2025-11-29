@@ -1,0 +1,110 @@
+[
+  {
+    "id": 1,
+    "name": "CloudSoft Gentle Gel Cleanser",
+    "type": "cleanser",
+    "price": 799.0,
+    "skin_type": "oily",
+    "description": "Lightweight gel cleanser that removes excess oil without stripping the barrier.",
+    "image_url": "https://i.pinimg.com/1200x/18/f8/a1/18f8a111075dba0fb6a3a93d8ad28dca.jpg"
+  },
+  {
+    "id": 2,
+    "name": "HydraGlow Cream Moisturizer",
+    "type": "moisturizer",
+    "price": 1099.0,
+    "skin_type": "dry",
+    "description": "Rich cream with ceramides and hyaluronic acid for deep, lasting hydration.",
+    "image_url": "https://i.pinimg.com/1200x/14/db/89/14db896dbe57c6608c71a08ab9f195ad.jpg"
+  },
+  {
+    "id": 3,
+    "name": "Radiance 10% Vitamin C Serum",
+    "type": "serum",
+    "price": 1399.0,
+    "skin_type": "all",
+    "description": "Brightening serum to fade dark spots and even skin tone with stabilized Vitamin C.",
+    "image_url": "https://i.pinimg.com/1200x/9c/30/3b/9c303b211589a08720de4f1ca3014345.jpg"
+  },
+  {
+    "id": 4,
+    "name": "Weightless SPF 50 Fluid",
+    "type": "sunscreen",
+    "price": 999.0,
+    "skin_type": "oily",
+    "description": "Ultra-light SPF 50 that dries down to a soft matte finish with no white cast.",
+    "image_url": "https://i.pinimg.com/1200x/76/ba/dc/76badc8db698ea456b3c5f471ac2cc43.jpg"
+  },
+  {
+    "id": 5,
+    "name": "CalmSkin Balancing Toner",
+    "type": "toner",
+    "price": 749.0,
+    "skin_type": "normal",
+    "description": "Alcohol-free toner with green tea and panthenol to soothe and rebalance.",
+    "image_url": "https://i.pinimg.com/1200x/5a/0c/4d/5a0c4d840013553486e29629a9e2b028.jpg"
+  },
+  {
+    "id": 6,
+    "name": "Barrier Repair Gel Moisturizer",
+    "type": "moisturizer",
+    "price": 999.0,
+    "skin_type": "oily",
+    "description": "Oil-free gel with niacinamide and ceramides for barrier support.",
+    "image_url": "https://i.pinimg.com/1200x/54/77/38/547738ea52b8ceda08490b238a9132ba.jpg"
+  },
+  {
+    "id": 7,
+    "name": "Milky pH Clean Cream Cleanser",
+    "type": "cleanser",
+    "price": 849.0,
+    "skin_type": "dry",
+    "description": "Low-foam cream cleanser that keeps dry skin soft, not tight.",
+    "image_url": "https://i.pinimg.com/1200x/6a/3e/50/6a3e500294198cb4c76085afc29a0fcf.jpg"
+  },
+  {
+    "id": 8,
+    "name": "GlowRefine 2% BHA Serum",
+    "type": "serum",
+    "price": 1499.0,
+    "skin_type": "oily",
+    "description": "Leave-on exfoliant to clear pores, reduce texture and control breakouts.",
+    "image_url": "https://i.pinimg.com/1200x/46/ef/49/46ef49a234cc506d78bd5656b83a5fed.jpg"
+  },
+  {
+    "id": 9,
+    "name": "PlumpShot Hyaluronic Moisturizer",
+    "type": "moisturizer",
+    "price": 1199.0,
+    "skin_type": "normal",
+    "description": "Lightweight cream that layers well under makeup and sunscreen.",
+    "image_url": "https://i.pinimg.com/1200x/15/4e/7c/154e7c0b35f35af4ce2035dff807f56b.jpg"
+  },
+  {
+    "id": 10,
+    "name": "SilkShield SPF 50 Cream",
+    "type": "sunscreen",
+    "price": 1099.0,
+    "skin_type": "dry",
+    "description": "Comforting sunscreen with a subtle glow finish for dry and dull skin.",
+    "image_url": "https://i.pinimg.com/1200x/82/1c/b1/821cb1f90962f88f9a9ee0c4e086a033.jpg"
+  },
+  {
+    "id": 11,
+    "name": "Reset Pore-Minimizing Toner",
+    "type": "toner",
+    "price": 799.0,
+    "skin_type": "oily",
+    "description": "Niacinamide toner to refine pores and control excess sebum.",
+    "image_url": "https://i.pinimg.com/1200x/5e/0f/8c/5e0f8c3085acd7247ad4fc05d6b84f03.jpg"
+  },
+  {
+    "id": 12,
+    "name": "Overnight Repair Serum",
+    "type": "serum",
+    "price": 1599.0,
+    "skin_type": "dry",
+    "description": "Peptide and ceramide based night serum that visibly softens fine lines.",
+    "image_url": "https://i.pinimg.com/1200x/6a/11/e8/6a11e8ee2431ac16f8a2cccbd13e6dbb.jpg"
+  }
+]

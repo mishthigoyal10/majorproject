@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section id="hero" class="hero-section">
+    <div class="hero-text">
+        <p class="eyebrow-text">Hi {{ customer_name }} 👋</p>
+        <h1>Minimal skincare,<br>clinical results.</h1>
+        <p class="hero-subtitle">
+            Build a dermatologist-inspired routine that fits your skin type,
+            lifestyle, and budget. No gimmicks. Just ingredients that work.
+        </p>
+        <div class="hero-actions">
+            <button class="primary-btn" id="hero-build-btn">Build my routine</button>
+            <button class="ghost-btn" id="shop-all-products-btn">Shop all products</button>
+        </div>
+        <div class="hero-meta">
+            <span>✔ Skin first always</span>
+            <span>✔ Moisturize meets magic</span>
+            <span>✔ Main character glow</span>
+        </div>
+    </div>
+    <div class="hero-visual">
+        <div class="hero-card">
+            <p class="hero-card-label">Live routine preview</p>
+            <ul id="hero-routine-preview" class="hero-routine-list">
+                <!-- Filled by JS -->
+            </ul>
+        </div>
+        <img class="hero-image"
+             src="https://images.pexels.com/photos/3738343/pexels-photo-3738343.jpeg?auto=compress&cs=tinysrgb&w=900"
+             alt="Skincare bottles on marble tray">
+    </div>
+</section>
+
+<section id="products" class="products-section">
+    <div class="section-header">
+        <h2>Clinical-grade skincare, simplified.</h2>
+        <p>Select your skin type to see curated products recommended by professionals!.</p>
+    </div>
+
+    <div class="filters-row">
+        <select id="skin-type-select" class="select-input">
+            <option value="">All skin types</option>
+            <option value="oily">Oily</option>
+            <option value="dry">Dry</option>
+            <option value="normal">Normal / Combination</option>
+        </select>
+        <button class="secondary-btn" id="filter-products-btn">Filter products</button>
+    </div>
+
+    <div id="products-grid" class="products-grid">
+        <!-- Product cards inserted via JS -->
+    </div>
+</section>
+
+<section id="routine" class="routine-section">
+    <div class="section-header">
+        <h2>Your routine, designed for you.</h2>
+        <p>Pick your skin type and time of day to generate a custom routine.</p>
+    </div>
+
+    <div class="routine-controls">
+        <select id="routine-skin-type" class="select-input">
+            <option value="oily">Oily</option>
+            <option value="dry">Dry</option>
+            <option value="normal" selected>Normal / Combination</option>
+        </select>
+
+        <div class="toggle-group">
+            <button class="toggle-btn toggle-btn-active" data-routine="morning">Morning</button>
+            <button class="toggle-btn" data-routine="evening">Evening</button>
+        </div>
+
+        <button class="primary-btn" id="generate-routine-btn">Generate routine</button>
+    </div>
+
+    <div class="routine-layout">
+        <div class="routine-steps">
+            <h3>Steps</h3>
+            <ol id="routine-steps-list">
+                <!-- Filled by JS -->
+            </ol>
+        </div>
+
+        <div class="routine-cart">
+            <h3>Estimated cart</h3>
+            <p id="routine-cart-meta">Add a routine to estimate cost.</p>
+            <div class="cart-totals">
+                <span id="cart-items-count">0 items</span>
+                <span id="cart-total-price">₹0.00</span>
+            </div>
+        </div>
+    
+    <button id="add-routine-to-cart-btn" class="primary-btn" style="margin-top:1rem;">
+    Add full routine to bag
+    </button>
+    
+    
+    
+    </div>
+</section>
+{% endblock %}

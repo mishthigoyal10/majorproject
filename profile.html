@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    /* Popup animations */
+    #confirm-modal {
+        animation: modalBackdropIn 0.25s ease forwards;
+    }
+
+    #confirm-modal .modal-card {
+        transform: scale(0.92);
+        opacity: 0;
+        animation: modalZoomIn 0.25s ease forwards;
+    }
+
+    @keyframes modalBackdropIn {
+        from { background: transparent; }
+        to { background: rgba(0,0,0,0.6); }
+    }
+
+    @keyframes modalZoomIn {
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .hide-modal {
+        animation: modalZoomOut 0.2s ease forwards;
+    }
+
+    @keyframes modalZoomOut {
+        to {
+            transform: scale(0.9);
+            opacity: 0;
+        }
+    }
+</style>
+
+<section style="padding:60px 6vw;">
+
+    <h1 style="margin-bottom:10px;">My Profile</h1>
+    <p style="opacity:0.8; margin-bottom:30px;">
+        Manage your account and referral details here.
+    </p>
+
+    <form id="profile-form" style="
+        max-width:420px;
+        padding:25px;
+        border-radius:20px;
+        background:rgba(15,23,42,0.9);
+        border:1px solid rgba(148,163,184,0.6);
+    ">
+
+        <!-- NAME -->
+        <label style="font-weight:500;">Name</label>
+        <input
+            type="text"
+            id="name-input"
+            value="{{ user.name }}"
+            class="select-input"
+            style="width:100%; margin-bottom:16px;"
+        />
+
+        <!-- EMAIL (readonly, no cursor, no focus) -->
+        <label style="font-weight:500;">Email</label>
+        <input
+            type="text"
+            value="{{ user.email }}"
+            readonly
+            onfocus="this.blur();"
+            class="select-input"
+            style="width:100%; margin-bottom:16px; opacity:0.6; cursor:not-allowed;"
+        />
+
+        <!-- SKIN TYPE -->
+        <label style="font-weight:500;">Skin type</label>
+        <select
+            id="skin-input"
+            class="select-input"
+            style="width:100%; margin-bottom:20px;"
+        >
+            <option value="normal" {{ "selected" if user.skin_type|lower == "normal" else "" }}>Normal</option>
+            <option value="dry" {{ "selected" if user.skin_type|lower == "dry" else "" }}>Dry</option>
+            <option value="oily" {{ "selected" if user.skin_type|lower == "oily" else "" }}>Oily</option>
+            <option value="combination" {{ "selected" if user.skin_type|lower == "combination" else "" }}>Combination</option>
+            <option value="sensitive" {{ "selected" if user.skin_type|lower == "sensitive" else "" }}>Sensitive</option>
+        </select>
+
+        <button
+            type="button"
+            id="save-profile-btn"
+            class="primary-btn"
+            style="width:100%; margin-bottom:20px;"
+        >
+            Save changes
+        </button>
+
+        <p id="profile-status" style="font-size:0.85rem; margin-bottom:20px;"></p>
+
+        <hr style="margin:16px 0; border-color: rgba(255,255,255,0.1);">
+
+        <!-- REFERRAL -->
+        <div style="margin-bottom:16px;padding:12px;border-radius:12px;background:#0f172a;">
+            <h3 style="margin-top:0;margin-bottom:6px;">Your referral code</h3>
+
+            {% if user.referral_code %}
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                    <span id="referral-text" style="font-size:1.2rem;font-weight:bold;color:#fb7185;">
+                        {{ user.referral_code }}
+                    </span>
+                    <button
+                        type="button"
+                        id="copy-referral-btn"
+                        class="ghost-btn"
+                        style="font-size:0.85rem; padding:6px 10px;"
+                    >
+                        Copy
+                    </button>
+                </div>
+                <p style="font-size:0.8rem;color:#cbd5f5; margin-top:5px;">
+                    Share this with a friend. When they use it, they get 15% off and your code expires.
+                </p>
+            {% else %}
+                <p style="font-size:0.85rem;color:#9ca3af;">
+                    You currently have no active referral code.
+                </p>
+            {% endif %}
+        </div>
+
+        <hr style="margin:16px 0; border-color: rgba(255,255,255,0.1);">
+
+        <!-- LOGOUT -->
+        <button
+            type="button"
+            id="logout-btn"
+            class="ghost-btn"
+            style="width:100%; margin-bottom:12px;"
+        >
+            Logout
+        </button>
+
+        <!-- DELETE ACCOUNT -->
+        <button
+            type="button"
+            id="delete-account-btn"
+            class="primary-btn"
+            style="background:#ef4444; color:white; width:100%;"
+        >
+            Delete my account
+        </button>
+
+        <p id="delete-status" style="margin-top:10px; font-size:0.85rem;"></p>
+
+    </form>
+
+</section>
+
+
+<!-- CONFIRMATION MODAL -->
+<div id="confirm-modal" style="
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.6);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:9999;
+">
+
+    <div class="modal-card" style="
+        background:#0f172a;
+        padding:30px;
+        border-radius:16px;
+        max-width:360px;
+        width:90%;
+        border:1px solid rgba(148,163,184,0.4);
+        text-align:center;
+    ">
+        <h3 id="confirm-title" style="margin-top:0;">Are you sure?</h3>
+        <p id="confirm-text" style="opacity:0.8; margin-bottom:20px;"></p>
+
+        <div style="display:flex; gap:10px; justify-content:center;">
+            <button id="cancel-action" class="ghost-btn">Cancel</button>
+            <button id="confirm-action" class="primary-btn">Confirm</button>
+        </div>
+    </div>
+
+</div>
+
+
+<script>
+
+    const profileStatus = document.getElementById("profile-status");
+
+    // SAVE PROFILE
+    document.getElementById("save-profile-btn").addEventListener("click", async () => {
+        const name = document.getElementById("name-input").value;
+        const skin = document.getElementById("skin-input").value;
+
+        const res = await fetch("/api/update-profile", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ name, skin })
+        });
+
+        const data = await res.json();
+
+        if (data.status === "success") {
+            profileStatus.innerHTML = "✅ Profile updated successfully";
+            profileStatus.style.color = "#22c55e";
+        } else {
+            profileStatus.innerHTML = "❌ Something went wrong";
+            profileStatus.style.color = "#ef4444";
+        }
+    });
+
+
+    // COPY BUTTON
+    const copyBtn = document.getElementById("copy-referral-btn");
+    if(copyBtn){
+        copyBtn.addEventListener("click", () => {
+            const text = document.getElementById("referral-text").innerText;
+            navigator.clipboard.writeText(text);
+
+            copyBtn.innerText = "Copied ✓";
+
+            setTimeout(()=>{
+                copyBtn.innerText = "Copy";
+            }, 2000);
+        });
+    }
+
+    // MODAL FUNC
+    const modal = document.getElementById("confirm-modal");
+    const confirmBtn = document.getElementById("confirm-action");
+    const cancelBtn = document.getElementById("cancel-action");
+    const confirmTitle = document.getElementById("confirm-title");
+    const confirmText = document.getElementById("confirm-text");
+
+    let actionType = null;
+
+    function openModal(type){
+        modal.style.display = "flex";
+        actionType = type;
+
+        if(type === "logout"){
+            confirmTitle.innerText = "Logout?";
+            confirmText.innerText = "Are you sure you want to logout?";
+            confirmBtn.style.background = "";
+        }
+
+        if(type === "delete"){
+            confirmTitle.innerText = "Delete account?";
+            confirmText.innerText = "This account will be removed permanently.";
+            confirmBtn.style.background = "#ef4444";
+        }
+    }
+
+    function closeModal(){
+        const card = document.querySelector(".modal-card");
+        card.classList.add("hide-modal");
+
+        setTimeout(() => {
+            modal.style.display = "none";
+            card.classList.remove("hide-modal");
+            confirmBtn.style.background = "";
+            actionType = null;
+        }, 200);
+    }
+
+    cancelBtn.addEventListener("click", closeModal);
+
+
+    // LOGOUT
+    document.getElementById("logout-btn").addEventListener("click", ()=> {
+        openModal("logout");
+    });
+
+    // DELETE
+    document.getElementById("delete-account-btn").addEventListener("click", ()=> {
+        openModal("delete");
+    });
+
+
+    // CONFIRM ACTION
+    confirmBtn.addEventListener("click", async ()=> {
+
+        if(actionType === "logout"){
+            window.location.href = "/logout";
+        }
+
+        if(actionType === "delete"){
+            const res = await fetch("/api/delete-account", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({})
+            });
+
+            const data = await res.json();
+            const status = document.getElementById("delete-status");
+
+            if (data.status === "success") {
+                status.innerHTML = "✅ Account deleted successfully. Redirecting...";
+                status.style.color = "#22c55e";
+                setTimeout(() => {
+                    window.location.href = "/";
+                }, 2000);
+            } else {
+                status.innerHTML = "❌ Something went wrong.";
+                status.style.color = "#ef4444";
+            }
+        }
+
+        closeModal();
+    });
+
+</script>
+
+{% endblock %}

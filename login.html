@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login | GlowCare</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body style="display:flex;align-items:center;justify-content:center;height:100vh;">
+
+<div style="max-width:380px;padding:25px;border-radius:20px;
+            background:rgba(15,23,42,0.95);
+            border:1px solid rgba(148,163,184,0.6);
+            width:100%;">
+
+    <h2 style="margin-bottom:15px;">Login to GlowCare</h2>
+
+    {% if error %}
+    <p style="color:#f87171;margin-bottom:8px;">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST" action="/login">
+
+        <input 
+            name="email" 
+            type="email" 
+            class="select-input" 
+            placeholder="Email"
+            required
+            style="width:100%;margin-bottom:10px;"
+        >
+
+        <input 
+            name="password" 
+            type="password" 
+            class="select-input" 
+            placeholder="Password"
+            required
+            style="width:100%;margin-bottom:15px;"
+        >
+
+        <button class="primary-btn" style="width:100%;">
+            Login
+        </button>
+
+    </form>
+
+    <p style="margin-top:10px; font-size:0.8rem;">
+        New here? <a href="/register" style="color:#fb7185;">Create account</a>
+    </p>
+
+</div>
+
+</body>
+</html>
